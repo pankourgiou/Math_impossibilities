@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematical Impossibilities</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inconsolata:wght@300;400;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#03020a;--surf:rgba(8,5,22,0.93);--gold:#e8b84b;--gold2:#ffd060;
+  --rose:#ff4477;--cyan:#00e5cc;--violet:#b060ff;--ice:#88ddff;
+  --text:#ddd4c0;--muted:#7a6e88;--brd:rgba(232,184,75,0.2);
+}
+body{background:var(--bg);color:var(--text);font-family:'EB Garamond',serif;min-height:100vh;overflow-x:hidden;}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.page{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 20px 80px;}
+
+/* HEADER */
+.hdr{text-align:center;padding:52px 0 20px;}
+.hdr-eye{font-family:'Inconsolata',monospace;font-size:.7rem;letter-spacing:.45em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;}
+.hdr-ttl{font-family:'Cinzel',serif;font-size:clamp(1.7rem,4vw,3.4rem);font-weight:900;letter-spacing:.06em;background:linear-gradient(120deg,var(--gold) 0%,var(--rose) 35%,var(--violet) 65%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 35px rgba(232,184,75,.35));}
+.hdr-rule{display:flex;align-items:center;gap:12px;margin:16px auto;max-width:480px;color:rgba(232,184,75,.3);font-size:.68rem;font-family:'Inconsolata',monospace;}
+.hdr-rule::before,.hdr-rule::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(232,184,75,.4),transparent);}
+
+/* TICKER */
+.tkw{overflow:hidden;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);padding:8px 0;margin:0 0 24px;}
+.tk{display:inline-block;white-space:nowrap;font-family:'Inconsolata',monospace;font-size:.74rem;color:rgba(232,184,75,.42);animation:scroll 65s linear infinite;}
+@keyframes scroll{from{transform:translateX(100vw);}to{transform:translateX(-100%);}}
+
+/* BANNERS */
+.bnrs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px;}
+@media(max-width:900px){.bnrs{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:500px){.bnrs{grid-template-columns:1fr;}}
+.bnr{background:var(--surf);border:1px solid var(--brd);border-radius:3px;padding:15px 17px;position:relative;overflow:hidden;transition:border-color .3s;}
+.bnr::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .3s;}
+.bnr:hover{border-color:rgba(232,184,75,.48);}.bnr:hover::after{opacity:1;}
+.bnr-tag{font-family:'Inconsolata',monospace;font-size:.58rem;letter-spacing:.28em;color:var(--violet);text-transform:uppercase;margin-bottom:6px;}
+.bnr-eq{font-family:'EB Garamond',serif;font-size:1.3rem;font-style:italic;color:#f0e8d8;line-height:1.3;margin-bottom:6px;text-shadow:0 0 18px rgba(176,96,255,.3);}
+.bnr-desc{font-size:.73rem;color:var(--muted);line-height:1.55;font-family:'Inconsolata',monospace;}
+
+/* SECTION */
+.stitle{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.38em;color:var(--gold);text-align:center;text-transform:uppercase;margin:38px 0 14px;opacity:.85;}
+.stitle::before{content:'✦  ';opacity:.5;}.stitle::after{content:'  ✦';opacity:.5;}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;}
+.s2{grid-column:span 2;}
+@media(max-width:1100px){.g4{grid-template-columns:1fr 1fr;}}
+@media(max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr;}.s2{grid-column:span 1;}}
+
+/* CARD */
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:3px;padding:18px;position:relative;overflow:hidden;backdrop-filter:blur(6px);}
+.card:hover{border-color:rgba(232,184,75,.36);}
+.card::before{content:'';position:absolute;top:0;left:0;width:15px;height:15px;border-top:1px solid rgba(232,184,75,.45);border-left:1px solid rgba(232,184,75,.45);}
+.ctitle{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.26em;color:var(--gold);text-transform:uppercase;margin-bottom:3px;}
+.csub{font-family:'Inconsolata',monospace;font-size:.68rem;color:var(--muted);margin-bottom:12px;font-style:italic;}
+.eqb{font-family:'EB Garamond',serif;font-style:italic;font-size:.95rem;color:rgba(232,184,75,.7);background:rgba(232,184,75,.04);border-left:2px solid rgba(232,184,75,.22);padding:6px 11px;margin:8px 0;text-align:center;}
+
+/* SLIDERS */
+.sl{display:flex;align-items:center;gap:9px;margin:6px 0;}
+.sll{font-family:'Inconsolata',monospace;font-size:.68rem;color:#aaa0c8;min-width:115px;flex-shrink:0;}
+input[type=range]{-webkit-appearance:none;flex:1;height:3px;background:rgba(232,184,75,.12);border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 7px var(--gold);transition:transform .12s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.5);}
+.slv{font-family:'Inconsolata',monospace;font-size:.74rem;color:var(--gold2);min-width:56px;text-align:right;}
+
+/* RESULTS */
+.res{background:rgba(0,0,0,.38);border-left:2px solid var(--gold);padding:6px 11px;margin:6px 0;font-family:'Inconsolata',monospace;}
+.rl{font-size:.58rem;color:#8877aa;letter-spacing:.17em;text-transform:uppercase;}
+.rv{font-size:.97rem;font-weight:700;word-break:break-all;}
+.cg{color:var(--gold2);}.cc{color:var(--cyan);}.cr{color:var(--rose);}.cv{color:var(--violet);}.ci{color:var(--ice);}
+
+/* VIS */
+.vis{border:1px solid rgba(232,184,75,.09);border-radius:2px;overflow:hidden;background:rgba(0,0,0,.5);}
+.vis canvas{display:block;width:100% !important;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:rgba(232,184,75,.22);border-radius:2px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="page">
+
+<div class="hdr">
+  <div class="hdr-eye">The Infinite Gallery</div>
+  <h1 class="hdr-ttl">Mathematical Impossibilities</h1>
+  <div class="hdr-rule">✦ forbidden equations ✦ living proofs ✦ transcendent constants ✦</div>
+</div>
+
+<div class="tkw"><span class="tk">
+  e^(iπ)+1=0 &nbsp;✦&nbsp; 1+2+3+⋯=−1/12 &nbsp;✦&nbsp; i^i=e^(−π/2)∈ℝ &nbsp;✦&nbsp; 0.999…=1 &nbsp;✦&nbsp; ∫e^(−x²)dx=√π &nbsp;✦&nbsp;
+  Γ(½)=√π &nbsp;✦&nbsp; ζ(2)=π²/6 &nbsp;✦&nbsp; |ℕ|&lt;|ℝ| &nbsp;✦&nbsp; Banach–Tarski: S²≅2×S² &nbsp;✦&nbsp; Gödel: ∃ unprovable truths &nbsp;✦&nbsp;
+  π transcendental &nbsp;✦&nbsp; e transcendental &nbsp;✦&nbsp; φ=(1+√5)/2 &nbsp;✦&nbsp; ζ(−1)=−1/12 &nbsp;✦&nbsp; lim(1+1/n)^n=e &nbsp;✦&nbsp;
+</span></div>
+
+<div class="stitle">Eight Sublime Impossibilities</div>
+<div class="bnrs">
+  <div class="bnr"><div class="bnr-tag">Euler's Identity</div><div class="bnr-eq">e<sup>iπ</sup>+1=0</div><div class="bnr-desc">Five fundamental constants united. Called the most beautiful equation in mathematics.</div></div>
+  <div class="bnr"><div class="bnr-tag">Ramanujan Sum</div><div class="bnr-eq">1+2+3+⋯=−<sup>1</sup>/<sub>12</sub></div><div class="bnr-desc">Via analytic continuation of ζ(s). Used in string theory for 26 spacetime dimensions.</div></div>
+  <div class="bnr"><div class="bnr-tag">Banach–Tarski</div><div class="bnr-eq">𝔹³≅𝔹³⊔𝔹³</div><div class="bnr-desc">A solid sphere decomposes into two identical copies. Volume fails under Choice.</div></div>
+  <div class="bnr"><div class="bnr-tag">Cantor's Theorem</div><div class="bnr-eq">|ℕ|&lt;|ℝ|&lt;|2<sup>ℝ</sup>|</div><div class="bnr-desc">Infinity has hierarchy. The reals are strictly more infinite than the naturals.</div></div>
+  <div class="bnr"><div class="bnr-tag">Imaginary Power</div><div class="bnr-eq">i<sup>i</sup>=e<sup>−π/2</sup>∈ℝ</div><div class="bnr-desc">The imaginary unit raised to itself yields a real number ≈ 0.20788…</div></div>
+  <div class="bnr"><div class="bnr-tag">Gaussian Integral</div><div class="bnr-eq">∫<sub>−∞</sub><sup>∞</sup>e<sup>−x²</sup>dx=√π</div><div class="bnr-desc">No antiderivative exists, yet the integral over all ℝ is exactly √π.</div></div>
+  <div class="bnr"><div class="bnr-tag">Gödel</div><div class="bnr-eq">PA⊬Con(PA)</div><div class="bnr-desc">Any powerful formal system contains true but unprovable statements. Forever.</div></div>
+  <div class="bnr"><div class="bnr-tag">Riemann Hypothesis</div><div class="bnr-eq">ζ(s)=0⟹Re(s)=½</div><div class="bnr-desc">All non-trivial zeros on the critical line? Unproven since 1859. $1M prize.</div></div>
+</div>
+
+<!-- FRACTALS -->
+<div class="stitle">Fractal Geometry — Infinite Complexity</div>
+<div class="g2">
+  <div class="card">
+    <div class="ctitle">Mandelbrot Set — z²+c</div>
+    <div class="csub">Boundary: Hausdorff dimension 2, infinite perimeter, finite area ≈ 1.5066 u²</div>
+    <div class="sl"><span class="sll">Iterations</span><input type="range" id="mb-i" min="20" max="200" value="80" step="5" oninput="scheduleMB()"><span class="slv" id="mb-iv">80</span></div>
+    <div class="sl"><span class="sll">Zoom ×10^x</span><input type="range" id="mb-z" min="0" max="5" value="0" step="0.1" oninput="scheduleMB()"><span class="slv" id="mb-zv">1.0×</span></div>
+    <div class="sl"><span class="sll">Centre Re</span><input type="range" id="mb-r" min="-2.5" max="1" value="-0.5" step="0.005" oninput="scheduleMB()"><span class="slv" id="mb-rv">−0.500</span></div>
+    <div class="sl"><span class="sll">Centre Im</span><input type="range" id="mb-m" min="-1.5" max="1.5" value="0" step="0.005" oninput="scheduleMB()"><span class="slv" id="mb-mv">0.000</span></div>
+    <div class="vis" style="margin-top:10px;height:210px"><canvas id="mb-cv" height="210"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Julia Set — fixed c=r·e^(iθ)</div>
+    <div class="csub">Connected iff c∈Mandelbrot. Cantor dust otherwise. Parametrized continuously by c.</div>
+    <div class="sl"><span class="sll">|c| radius</span><input type="range" id="jl-r" min="0" max="1.2" value="0.7885" step="0.005" oninput="scheduleJL()"><span class="slv" id="jl-rv">0.789</span></div>
+    <div class="sl"><span class="sll">arg(c) °</span><input type="range" id="jl-t" min="0" max="360" value="80" step="2" oninput="scheduleJL()"><span class="slv" id="jl-tv">80°</span></div>
+    <div class="sl"><span class="sll">Iterations</span><input type="range" id="jl-i" min="20" max="200" value="80" step="5" oninput="scheduleJL()"><span class="slv" id="jl-iv">80</span></div>
+    <div class="vis" style="margin-top:10px;height:210px"><canvas id="jl-cv" height="210"></canvas></div>
+    <div class="res" style="margin-top:8px"><div class="rl">c value</div><div class="rv cv" id="jl-c">—</div></div>
+  </div>
+</div>
+
+<!-- ZETA -->
+<div class="stitle">Riemann Zeta — The Prime Counting Oracle</div>
+<div class="g3">
+  <div class="card">
+    <div class="ctitle">ζ(s) Complex Evaluation</div>
+    <div class="csub">ζ(s)=Σn^−s extended via analytic continuation beyond Re(s)>1</div>
+    <div class="eqb">ζ(s) = ∑<sub>n=1</sub><sup>∞</sup> n<sup>−s</sup> = ∏<sub>p</sub>(1−p<sup>−s</sup>)<sup>−1</sup></div>
+    <div class="sl"><span class="sll">Re(s)</span><input type="range" id="zr" min="-4" max="5" value="2" step="0.05" oninput="calcZeta()"><span class="slv" id="zrv">2.00</span></div>
+    <div class="sl"><span class="sll">Im(s)</span><input type="range" id="zi" min="-50" max="50" value="0" step="0.5" oninput="calcZeta()"><span class="slv" id="ziv">0.0</span></div>
+    <div class="sl"><span class="sll">Partial sum N</span><input type="range" id="zn" min="10" max="1000" value="300" step="10" oninput="calcZeta()"><span class="slv" id="znv">300</span></div>
+    <div class="res"><div class="rl">ζ(s)</div><div class="rv cg" id="zval">—</div></div>
+    <div class="res"><div class="rl">|ζ(s)|</div><div class="rv cr" id="zmod">—</div></div>
+    <div class="res"><div class="rl">Near known zero?</div><div class="rv cv" id="zzero">—</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Critical Line Re(s)=½</div>
+    <div class="csub">|ζ(½+it)| vs t — RH states ALL non-trivial zeros live here</div>
+    <div class="sl"><span class="sll">t range</span><input type="range" id="zt" min="15" max="80" value="50" step="1" oninput="drawZL()"><span class="slv" id="ztv">50</span></div>
+    <div class="vis" style="margin-top:10px"><canvas id="zl-cv" width="340" height="190"></canvas></div>
+    <div class="res" style="margin-top:8px"><div class="rl">Non-trivial zeros visible</div><div class="rv cc" id="zcnt">—</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Special Values</div>
+    <div class="csub">Analytic continuation reveals impossible finite answers</div>
+    <div class="eqb">ζ(2)=π²/6 &nbsp;·&nbsp; ζ(4)=π⁴/90</div>
+    <div class="res"><div class="rl">ζ(2) Basel = π²/6</div><div class="rv cg">1.64493406684822…</div></div>
+    <div class="res"><div class="rl">ζ(3) Apéry (irrational!)</div><div class="rv ci">1.20205690315959…</div></div>
+    <div class="res"><div class="rl">ζ(4) = π⁴/90</div><div class="rv cv">1.08232323371113…</div></div>
+    <div class="res"><div class="rl">ζ(−1) reg. sum</div><div class="rv cr">−0.08333… = −1/12</div></div>
+    <div class="res"><div class="rl">ζ(0) analytic cont.</div><div class="rv cc">−0.5</div></div>
+    <div class="vis" style="margin-top:10px"><canvas id="zs-cv" width="340" height="75"></canvas></div>
+  </div>
+</div>
+
+<!-- FOURIER -->
+<div class="stitle">Fourier Analysis — Any Shape = Sum of Circles</div>
+<div class="g2">
+  <div class="card s2">
+    <div class="ctitle">Fourier Series Synthesis</div>
+    <div class="csub">f(x)=Σ[aₙcos(nx)+bₙsin(nx)] — infinite harmonics reconstruct any periodic wave. Gibbs 8.9% overshoot at jumps.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+      <div class="sl"><span class="sll">Harmonics N</span><input type="range" id="fsn" min="1" max="60" value="7" step="1" oninput="drawFS()"><span class="slv" id="fsnv">7</span></div>
+      <div class="sl"><span class="sll">Wave type</span><input type="range" id="fst" min="0" max="3" value="0" step="1" oninput="drawFS()"><span class="slv" id="fstv">Square</span></div>
+      <div class="sl"><span class="sll">Amplitude</span><input type="range" id="fsa" min="0.2" max="2" value="1" step="0.05" oninput="drawFS()"><span class="slv" id="fsav">1.00</span></div>
+      <div class="sl"><span class="sll">Frequency ω</span><input type="range" id="fsf" min="0.5" max="4" value="1" step="0.1" oninput="drawFS()"><span class="slv" id="fsfv">1.0</span></div>
+    </div>
+    <div class="vis"><canvas id="fs-cv" width="800" height="170"></canvas></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">
+      <div class="res"><div class="rl">Gibbs overshoot</div><div class="rv cr" id="fsg">—</div></div>
+      <div class="res"><div class="rl">Convergence rate</div><div class="rv cg" id="fsc">—</div></div>
+      <div class="res"><div class="rl">Parseval energy</div><div class="rv cv" id="fsp">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- EPICYCLES + LORENZ -->
+<div class="g2">
+  <div class="card">
+    <div class="ctitle">Epicycles — Ptolemaic Vision</div>
+    <div class="csub">Any closed curve = sum of rotating circles. Fourier's theorem in polar form.</div>
+    <div class="sl"><span class="sll">Circles N</span><input type="range" id="epn" min="1" max="28" value="9" step="1" oninput="resetEpi()"><span class="slv" id="epnv">9</span></div>
+    <div class="sl"><span class="sll">Shape</span><input type="range" id="eps" min="0" max="3" value="0" step="1" oninput="resetEpi()"><span class="slv" id="epsv">Star</span></div>
+    <div class="vis" style="margin-top:10px"><canvas id="ep-cv" width="400" height="290"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Lorenz Butterfly</div>
+    <div class="csub">Sensitive dependence on initial conditions. The butterfly effect visualised.</div>
+    <div class="eqb">ẋ=σ(y−x), ẏ=x(ρ−z)−y, ż=xy−βz</div>
+    <div class="sl"><span class="sll">σ Prandtl</span><input type="range" id="los" min="1" max="28" value="10" step="0.5" oninput="drawLZ()"><span class="slv" id="losv">10.0</span></div>
+    <div class="sl"><span class="sll">ρ Rayleigh</span><input type="range" id="lor" min="1" max="55" value="28" step="0.5" oninput="drawLZ()"><span class="slv" id="lorv">28.0</span></div>
+    <div class="sl"><span class="sll">β</span><input type="range" id="lob" min="0.2" max="6" value="2.67" step="0.05" oninput="drawLZ()"><span class="slv" id="lobv">2.67</span></div>
+    <div class="vis" style="margin-top:10px"><canvas id="lz-cv" width="400" height="260"></canvas></div>
+    <div class="res"><div class="rl">Lyapunov exponent λ</div><div class="rv cr" id="lzlyap">—</div></div>
+  </div>
+</div>
+
+<!-- NUMBER THEORY -->
+<div class="stitle">Number Theory — Primes, Chaos & Transcendence</div>
+<div class="g3">
+  <div class="card">
+    <div class="ctitle">Ulam Prime Spiral</div>
+    <div class="csub">Integers spiral outward — primes cluster on diagonals. Completely unexplained.</div>
+    <div class="sl"><span class="sll">Grid size</span><input type="range" id="uln" min="21" max="101" value="51" step="2" oninput="drawUlam()"><span class="slv" id="ulnv">51</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="ul-cv" width="340" height="290"></canvas></div>
+    <div class="res"><div class="rl">Primes / density</div><div class="rv cg" id="ulcnt">—</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Collatz Conjecture</div>
+    <div class="csub">n→n/2 (even) or 3n+1 (odd). Always reaches 1? Unproven ∀n∈ℕ.</div>
+    <div class="sl"><span class="sll">Starting n</span><input type="range" id="con" min="2" max="9999" value="27" step="1" oninput="drawCollatz()"><span class="slv" id="conv">27</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="co-cv" width="340" height="230"></canvas></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+      <div class="res"><div class="rl">Steps to 1</div><div class="rv cr" id="costeps">—</div></div>
+      <div class="res"><div class="rl">Peak value</div><div class="rv cg" id="copeak">—</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Prime Gap Distribution</div>
+    <div class="csub">Gaps between consecutive primes — locally chaotic, globally regular via PNT.</div>
+    <div class="sl"><span class="sll">Primes up to N</span><input type="range" id="pgn" min="100" max="5000" value="1000" step="100" oninput="drawPG()"><span class="slv" id="pgnv">1000</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="pg-cv" width="340" height="230"></canvas></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+      <div class="res"><div class="rl">Twin primes (gap=2)</div><div class="rv cg" id="pgtwins">—</div></div>
+      <div class="res"><div class="rl">Largest gap</div><div class="rv cr" id="pgmax">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPOLOGY -->
+<div class="stitle">Topology & Dynamical Systems</div>
+<div class="g4">
+  <div class="card">
+    <div class="ctitle">Möbius Strip</div>
+    <div class="csub">One-sided. Non-orientable. χ=0. A single cut makes one loop.</div>
+    <div class="sl"><span class="sll">Twists</span><input type="range" id="mot" min="1" max="4" value="1" step="1" oninput="setMoTwist()"><span class="slv" id="motv">1</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="mo-cv" width="300" height="210"></canvas></div>
+    <div class="res"><div class="rl">Euler characteristic</div><div class="rv cg">χ = 0</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Torus T²</div>
+    <div class="csub">χ=0. π₁=ℤ×ℤ. Genus 1. The donut of mathematics.</div>
+    <div class="sl"><span class="sll">R major</span><input type="range" id="toR" min="0.4" max="0.85" value="0.65" step="0.01" oninput="setTorus()"><span class="slv" id="toRv">0.65</span></div>
+    <div class="sl"><span class="sll">r tube</span><input type="range" id="tor" min="0.06" max="0.38" value="0.24" step="0.01" oninput="setTorus()"><span class="slv" id="torv">0.24</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="to-cv" width="300" height="210"></canvas></div>
+    <div class="res"><div class="rl">Volume = 2π²Rr²</div><div class="rv cv" id="tovol">—</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Poincaré Hyperbolic Disk</div>
+    <div class="csub">K=−1. Infinite hyperbolic space in finite disk. Triangles sum &lt;180°.</div>
+    <div class="sl"><span class="sll">Geodesics</span><input type="range" id="hyn" min="4" max="24" value="14" step="1" oninput="drawHyp()"><span class="slv" id="hynv">14</span></div>
+    <div class="sl"><span class="sll">Phase φ</span><input type="range" id="hyp" min="0" max="360" value="0" step="3" oninput="drawHyp()"><span class="slv" id="hypv">0°</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="hy-cv" width="300" height="210"></canvas></div>
+    <div class="res"><div class="rl">Triangle angle sum</div><div class="rv cr">&lt; 180° always</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Van der Pol Oscillator</div>
+    <div class="csub">ẍ−μ(1−x²)ẋ+x=0 — nonlinear, self-sustaining limit cycle.</div>
+    <div class="sl"><span class="sll">μ nonlinearity</span><input type="range" id="vdm" min="0.05" max="5" value="1" step="0.05" oninput="drawVdP()"><span class="slv" id="vdmv">1.00</span></div>
+    <div class="sl"><span class="sll">Trajectories</span><input type="range" id="vdn" min="2" max="16" value="7" step="1" oninput="drawVdP()"><span class="slv" id="vdnv">7</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="vd-cv" width="300" height="210"></canvas></div>
+    <div class="res"><div class="rl">Limit cycle amplitude</div><div class="rv cc">→ 2 as μ → 0</div></div>
+  </div>
+</div>
+
+<!-- CONSTANTS -->
+<div class="stitle">Transcendental Constants — Racing to Infinity</div>
+<div class="g4">
+  <div class="card">
+    <div class="ctitle">π via Infinite Series</div>
+    <div class="csub">Four algorithms, one transcendental target</div>
+    <div class="sl"><span class="sll">Terms N</span><input type="range" id="pin" min="1" max="5000" value="200" step="10" oninput="calcPi()"><span class="slv" id="pinv">200</span></div>
+    <div class="res"><div class="rl">Leibniz 4Σ(−1)ⁿ/(2n+1)</div><div class="rv cg" id="pilei">—</div></div>
+    <div class="res"><div class="rl">Nilakantha series</div><div class="rv cv" id="pinil">—</div></div>
+    <div class="res"><div class="rl">Wallis product</div><div class="rv ci" id="piwal">—</div></div>
+    <div class="res"><div class="rl">BBP hex-digit formula</div><div class="rv cc" id="pibbp">—</div></div>
+    <div class="res"><div class="rl">True π</div><div class="rv cr">3.14159265358979…</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">e via Limits & Series</div>
+    <div class="csub">Base of natural growth — three equivalent definitions</div>
+    <div class="sl"><span class="sll">Terms N</span><input type="range" id="en" min="1" max="30" value="15" step="1" oninput="calcE()"><span class="slv" id="env">15</span></div>
+    <div class="res"><div class="rl">Taylor Σ 1/n!</div><div class="rv cg" id="etay">—</div></div>
+    <div class="res"><div class="rl">Limit (1+1/N)^N</div><div class="rv cv" id="elim">—</div></div>
+    <div class="res"><div class="rl">Continued fraction</div><div class="rv ci" id="ecf">—</div></div>
+    <div class="res"><div class="rl">True e</div><div class="rv cr">2.71828182845904…</div></div>
+    <div class="vis" style="margin-top:8px"><canvas id="e-cv" width="280" height="65"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Golden Ratio φ</div>
+    <div class="csub">φ=(1+√5)/2 — most irrational number, Fibonacci limit</div>
+    <div class="eqb">φ=1+1/(1+1/(1+1/(⋯)))</div>
+    <div class="sl"><span class="sll">Fibonacci index</span><input type="range" id="phn" min="2" max="45" value="12" step="1" oninput="calcPhi()"><span class="slv" id="phnv">12</span></div>
+    <div class="res"><div class="rl">F(n)/F(n−1)</div><div class="rv cg" id="phrat">—</div></div>
+    <div class="res"><div class="rl">Binet F(n)</div><div class="rv cv" id="phbin">—</div></div>
+    <div class="res"><div class="rl">φ²−φ−1</div><div class="rv cc">= 0 (exactly)</div></div>
+    <div class="vis" style="margin-top:8px"><canvas id="ph-cv" width="280" height="95"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Gamma Function Γ(z)</div>
+    <div class="csub">Γ(n)=(n−1)! extended to all ℂ minus non-positive integers</div>
+    <div class="eqb">Γ(z)=∫₀^∞ t^(z−1)e^(−t)dt</div>
+    <div class="sl"><span class="sll">z (real)</span><input type="range" id="gmz" min="-4.9" max="6" value="2.5" step="0.05" oninput="calcGam()"><span class="slv" id="gmzv">2.50</span></div>
+    <div class="res"><div class="rl">Γ(z) Lanczos</div><div class="rv cg" id="gmval">—</div></div>
+    <div class="res"><div class="rl">Stirling approx</div><div class="rv ci" id="gmst">—</div></div>
+    <div class="res"><div class="rl">Γ(½)=√π</div><div class="rv cv">1.7724538509055…</div></div>
+    <div class="res"><div class="rl">Reflection Γ(z)Γ(1−z)</div><div class="rv cr" id="gmref">—</div></div>
+  </div>
+</div>
+
+<!-- PROBABILITY -->
+<div class="stitle">Probability & Information Theory</div>
+<div class="g3">
+  <div class="card">
+    <div class="ctitle">Central Limit Theorem</div>
+    <div class="csub">Any i.i.d. distribution → Gaussian as n→∞. The miracle of statistics.</div>
+    <div class="sl"><span class="sll">Sample size n</span><input type="range" id="cln" min="1" max="50" value="5" step="1" oninput="drawCLT()"><span class="slv" id="clnv">5</span></div>
+    <div class="sl"><span class="sll">Distribution</span><input type="range" id="cld" min="0" max="3" value="2" step="1" oninput="drawCLT()"><span class="slv" id="cldv">Uniform</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="cl-cv" width="340" height="195"></canvas></div>
+    <div class="res"><div class="rl">Std dev σ̂</div><div class="rv cg" id="clsig">—</div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Shannon Entropy</div>
+    <div class="csub">H=−Σp log₂p — minimum bits to encode a random source</div>
+    <div class="eqb">H(X) = −∑ p(x) log₂ p(x)</div>
+    <div class="sl"><span class="sll">Outcomes k</span><input type="range" id="shk" min="2" max="20" value="4" step="1" oninput="calcSH()"><span class="slv" id="shkv">4</span></div>
+    <div class="sl"><span class="sll">Skew</span><input type="range" id="shs" min="0" max="5" value="0" step="0.1" oninput="calcSH()"><span class="slv" id="shsv">0.0</span></div>
+    <div class="res"><div class="rl">H(X) bits</div><div class="rv cg" id="shh">—</div></div>
+    <div class="res"><div class="rl">Max = log₂(k)</div><div class="rv ci" id="shmax">—</div></div>
+    <div class="res"><div class="rl">Efficiency H/H_max</div><div class="rv cv" id="sheff">—</div></div>
+    <div class="vis" style="margin-top:8px"><canvas id="sh-cv" width="340" height="85"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Random Walk & Diffusion</div>
+    <div class="csub">⟨x²⟩=Dt — macroscopic order emerges from pure randomness.</div>
+    <div class="sl"><span class="sll">Steps N</span><input type="range" id="rwn" min="50" max="2000" value="600" step="50" oninput="drawRW()"><span class="slv" id="rwnv">600</span></div>
+    <div class="sl"><span class="sll">Walkers</span><input type="range" id="rww" min="1" max="10" value="4" step="1" oninput="drawRW()"><span class="slv" id="rwwv">4</span></div>
+    <div class="vis" style="margin-top:8px"><canvas id="rw-cv" width="340" height="210"></canvas></div>
+    <div class="res"><div class="rl">Expected |x| ≈ √N·σ</div><div class="rv cg" id="rwd">—</div></div>
+  </div>
+</div>
+
+</div><!-- .page -->
+<script>
+"use strict";
+
+// ── BACKGROUND ────────────────────────────────────────────────────────────
+(function(){
+  var c=document.getElementById('bg'),ctx=c.getContext('2d'),W,H,pts=[];
+  function rsz(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  rsz();addEventListener('resize',rsz);
+  for(var i=0;i<90;i++) pts.push({x:Math.random()*3e3,y:Math.random()*3e3,vx:0,vy:0,life:Math.random(),hue:Math.random()*360});
+  var t=0;
+  (function f(){
+    t+=0.002;
+    ctx.fillStyle='rgba(3,2,10,.06)';ctx.fillRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i],a=Math.sin(p.x*.002+t)*Math.cos(p.y*.002+t*.8)*6.28;
+      p.vx+=Math.cos(a)*.07;p.vy+=Math.sin(a)*.07;p.vx*=.97;p.vy*=.97;
+      p.x+=p.vx;p.y+=p.vy;p.life+=.004;
+      if(p.life>1||p.x<-100||p.x>W+100||p.y<-100||p.y>H+100){p.x=Math.random()*W;p.y=Math.random()*H;p.vx=0;p.vy=0;p.life=0;p.hue=Math.random()*360;}
+      var al=Math.sin(p.life*3.14)*.22;
+      ctx.beginPath();ctx.arc(p.x,p.y,.9,0,6.28);ctx.fillStyle='hsla('+p.hue+',70%,68%,'+al+')';ctx.fill();
+    }
+    requestAnimationFrame(f);
+  })();
+})();
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function sv(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+function gv(id){return document.getElementById(id).value;}
+function gf(id){return parseFloat(gv(id));}
+function gi(id){return parseInt(gv(id));}
+function fmt(n,d){
+  d=d||6;if(!isFinite(n))return'∞';if(n===0)return'0';
+  var m=Math.floor(Math.log10(Math.abs(n)));
+  if(m>=9||m<=-5)return n.toExponential(d-1);
+  return parseFloat(n.toPrecision(d)).toString();
+}
+function isPrime(n){if(n<2)return false;if(n<4)return true;if(n%2===0||n%3===0)return false;for(var i=5;i*i<=n;i+=6)if(n%i===0||n%(i+2)===0)return false;return true;}
+
+// ── MANDELBROT ─────────────────────────────────────────────────────────────
+var _mbt=null;
+function scheduleMB(){
+  sv('mb-iv',gv('mb-i'));sv('mb-zv',parseFloat(gv('mb-z')).toFixed(1)+'×');
+  sv('mb-rv',parseFloat(gv('mb-r')).toFixed(3));sv('mb-mv',parseFloat(gv('mb-m')).toFixed(3));
+  clearTimeout(_mbt);_mbt=setTimeout(doMB,120);
+}
+function doMB(){
+  var maxI=Math.min(gi('mb-i'),120),zoom=Math.pow(10,gf('mb-z')),cRe=gf('mb-r'),cIm=gf('mb-m');
+  var cv=document.getElementById('mb-cv'),W=320,H=210;
+  cv.width=W;cv.height=H;
+  var ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),sc=3.5/(W*zoom);
+  for(var px=0;px<W;px++)for(var py=0;py<H;py++){
+    var x0=cRe+(px-W/2)*sc,y0=cIm+(py-H/2)*sc,x=0,y=0,x2=0,y2=0,i=0;
+    while(x2+y2<4&&i<maxI){var yn=2*x*y+y0;x=x2-y2+x0;y=yn;x2=x*x;y2=y*y;i++;}
+    var idx=(py*W+px)*4;
+    if(i===maxI){img.data[idx]=0;img.data[idx+1]=0;img.data[idx+2]=8;}
+    else{var t=i/maxI;img.data[idx]=Math.floor(9*(1-t)*t*t*t*255);img.data[idx+1]=Math.floor(15*(1-t)*(1-t)*t*t*255);img.data[idx+2]=Math.floor(8*(1-t)*(1-t)*(1-t)*t*255+t*200);}
+    img.data[idx+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+}
+
+// ── JULIA ─────────────────────────────────────────────────────────────────
+var _jlt=null;
+function scheduleJL(){
+  sv('jl-rv',parseFloat(gv('jl-r')).toFixed(3));sv('jl-tv',gv('jl-t')+'°');sv('jl-iv',gv('jl-i'));
+  clearTimeout(_jlt);_jlt=setTimeout(doJL,120);
+}
+function doJL(){
+  var r=gf('jl-r'),th=gf('jl-t')*Math.PI/180,maxI=Math.min(gi('jl-i'),120);
+  var cr=r*Math.cos(th),ci=r*Math.sin(th);
+  sv('jl-c',cr.toFixed(5)+(ci>=0?' + ':' − ')+Math.abs(ci).toFixed(5)+'i');
+  var cv=document.getElementById('jl-cv'),W=320,H=210;
+  cv.width=W;cv.height=H;
+  var ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),sc=3.2/Math.min(W,H);
+  for(var px=0;px<W;px++)for(var py=0;py<H;py++){
+    var x=(px-W/2)*sc,y=(py-H/2)*sc,x2=x*x,y2=y*y,i=0;
+    while(x2+y2<4&&i<maxI){var yn=2*x*y+ci;x=x2-y2+cr;y=yn;x2=x*x;y2=y*y;i++;}
+    var idx=(py*W+px)*4;
+    if(i===maxI){img.data[idx]=5;img.data[idx+1]=0;img.data[idx+2]=14;}
+    else{var t=i/maxI;img.data[idx]=Math.floor(Math.sin(t*9.4)*127+128);img.data[idx+1]=Math.floor(Math.sin(t*15.7+2)*127+128);img.data[idx+2]=Math.floor(Math.cos(t*12.6+1)*127+128);}
+    img.data[idx+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+}
+
+// ── ZETA ──────────────────────────────────────────────────────────────────
+function calcZeta(){
+  var re=gf('zr'),im=gf('zi'),N=gi('zn');
+  sv('zrv',re.toFixed(2));sv('ziv',im.toFixed(1));sv('znv',N);
+  var sr=0,si=0;
+  for(var n=1;n<=N;n++){var l=Math.log(n),m=Math.exp(-re*l),a=-im*l;sr+=m*Math.cos(a);si+=m*Math.sin(a);}
+  var mod=Math.sqrt(sr*sr+si*si);
+  sv('zval',fmt(sr,6)+(si>=0?' + ':' − ')+fmt(Math.abs(si),6)+'i');
+  sv('zmod',fmt(mod,6));
+  var kz=[14.135,21.022,25.011,30.425,32.935,37.586,40.919,43.327,48.005,49.774];
+  var nr=kz.filter(function(z){return Math.abs(im-z)<0.8;});
+  sv('zzero',nr.length?'⚠ Near zero t≈'+nr[0].toFixed(3):'—');
+  drawZL();
+}
+function drawZL(){
+  var tMax=gf('zt');sv('ztv',tMax);
+  var cv=document.getElementById('zl-cv'),W=cv.width,H=cv.height;
+  var ctx=cv.getContext('2d');ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,0,W,H);
+  var steps=300,vals=[];
+  for(var k=0;k<=steps;k++){
+    var t=k/steps*tMax,sr=0,si=0;
+    for(var n=1;n<=150;n++){var l=Math.log(n),m=Math.exp(-.5*l);sr+=m*Math.cos(-t*l);si+=m*Math.sin(-t*l);}
+    vals.push(Math.sqrt(sr*sr+si*si));
+  }
+  var maxV=Math.max.apply(null,vals)||1;
+  ctx.beginPath();
+  for(var k=0;k<=steps;k++){var x=k/steps*W,y=H-(vals[k]/maxV)*(H-6)-3;k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.strokeStyle='#e8b84b';ctx.lineWidth=1.5;ctx.stroke();
+  var kz=[14.135,21.022,25.011,30.425,32.935,37.586,40.919,43.327,48.005,49.774],shown=0;
+  ctx.fillStyle='#ff4477';
+  kz.forEach(function(z){if(z<=tMax){shown++;var x=z/tMax*W;ctx.beginPath();ctx.arc(x,H/2,3,0,6.28);ctx.fill();}});
+  sv('zcnt',shown+' zeros marked (known non-trivial)');
+  drawZS();
+}
+function drawZS(){
+  var cv=document.getElementById('zs-cv'),W=cv.width,H=cv.height;
+  var ctx=cv.getContext('2d');ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,0,W,H);
+  var vals=[{l:'ζ(2)',v:Math.PI*Math.PI/6},{l:'ζ(3)',v:1.20206},{l:'ζ(4)',v:Math.pow(Math.PI,4)/90},{l:'ζ(−1)',v:-1/12},{l:'ζ(0)',v:-0.5}];
+  var bw=W/vals.length;
+  ctx.strokeStyle='rgba(232,184,75,.18)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  vals.forEach(function(v,i){
+    var h=Math.min(Math.abs(v.v)/2*(H-10),H/2-2);
+    ctx.fillStyle='hsla('+(v.v<0?0:i===1?270:i===2?180:50)+',76%,58%,.88)';
+    ctx.fillRect(i*bw+4,v.v>0?H/2-h:H/2,bw-8,h);
+    ctx.fillStyle='rgba(200,190,170,.7)';ctx.font='8px Inconsolata';ctx.fillText(v.l,i*bw+3,H-2);
+  });
+}
+
+// ── FOURIER ───────────────────────────────────────────────────────────────
+function drawFS(){
+  var N=gi('fsn'),type=gi('fst'),amp=gf('fsa'),freq=gf('fsf');
+  var types=['Square','Triangle','Sawtooth','Pulse'];
+  sv('fsnv',N);sv('fstv',types[type]);sv('fsav',amp.toFixed(2));sv('fsfv',freq.toFixed(1));
+  var cv=document.getElementById('fs-cv'),W=cv.width,H=cv.height;
+  var ctx=cv.getContext('2d');ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,0,W,H);
+  function wave(x){var s=0;for(var n=1;n<=N*2-1;n+=2){if(type===0)s+=4/(n*Math.PI)*Math.sin(n*freq*x);else if(type===1)s+=8/(n*n*Math.PI*Math.PI)*Math.sin(n*freq*x)*(n%4===1?1:-1);else if(type===2)s+=2/(n*Math.PI)*Math.sin(n*freq*x)*Math.pow(-1,n+1);else s+=1/n*Math.sin(n*freq*x);}return s*amp;}
+  // harmonics
+  for(var h=1;h<=Math.min(N,8);h+=Math.max(1,Math.floor(N/6))){
+    ctx.beginPath();for(var px=0;px<W;px++){var x=(px/W)*4*Math.PI-2*Math.PI;var c2=type===0?4/((2*h-1)*Math.PI)*Math.sin((2*h-1)*freq*x)*amp:2/((2*h-1)*Math.PI)*Math.sin((2*h-1)*freq*x)*amp;var py=H/2-c2*(H/2-8);px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+    ctx.strokeStyle='rgba(176,96,255,.16)';ctx.lineWidth=.7;ctx.stroke();
+  }
+  var energy=0;
+  ctx.beginPath();for(var px=0;px<W;px++){var x=(px/W)*4*Math.PI-2*Math.PI;var y=wave(x);energy+=y*y;var py=H/2-y*(H/2-8);px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+  ctx.strokeStyle='#e8b84b';ctx.lineWidth=2;ctx.shadowColor='#e8b84b';ctx.shadowBlur=5;ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(232,184,75,.1)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  sv('fsg',N>5?'≈ 8.9% at discontinuity':'visible for N > 5');
+  sv('fsc',type===1?'O(1/N²) smooth':'O(1/N) discontinuous');
+  sv('fsp',fmt(energy/W*Math.PI));
+}
+
+// ── EPICYCLES ─────────────────────────────────────────────────────────────
+var _ea=0,_etr=[],_ef=[];
+function getEF(s,N){var f=[];if(s===0){for(var k=0;k<N;k++)f.push({f:2*k+1,a:1/(2*k+1),p:0});}else if(s===1){f.push({f:1,a:1,p:0});for(var k=1;k<N;k++)f.push({f:k+1,a:.4/k,p:k*.9});}else if(s===2){for(var k=0;k<N;k++)f.push({f:4*k+1,a:1/(4*k+1),p:0});}else{for(var k=0;k<N;k++)f.push({f:k+1,a:1/(k+1),p:k*1.4});}return f;}
+function resetEpi(){var N=gi('epn'),s=gi('eps'),shapes=['Star','Circle','Square','Lissajous'];sv('epnv',N);sv('epsv',shapes[s]);_ef=getEF(s,N);_etr=[];_ea=0;}
+function drawEpi(){
+  var cv=document.getElementById('ep-cv');if(!cv){requestAnimationFrame(drawEpi);return;}
+  var W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
+  var cx=W/2,cy=H/2,tot=_ef.reduce(function(s,f){return s+f.a;},0)||1,sc=Math.min(W,H)*.42/tot;
+  var x=cx,y=cy;
+  _ef.slice().sort(function(a,b){return b.a-a.a;}).forEach(function(f,k){
+    var r=f.a*sc,nx=x+r*Math.cos(f.f*_ea+f.p),ny=y+r*Math.sin(f.f*_ea+f.p);
+    ctx.beginPath();ctx.arc(x,y,r,0,6.28);ctx.strokeStyle='hsla('+(k*30+200)+',55%,50%,.22)';ctx.lineWidth=.6;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(nx,ny);ctx.strokeStyle='hsla('+(k*30+200)+',80%,68%,.6)';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.arc(nx,ny,2,0,6.28);ctx.fillStyle='hsla('+(k*30+200)+',100%,78%,.8)';ctx.fill();
+    x=nx;y=ny;
+  });
+  _etr.push([x,y]);if(_etr.length>900)_etr.shift();
+  if(_etr.length>1){ctx.beginPath();_etr.forEach(function(p,i){i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]);});ctx.strokeStyle='#e8b84b';ctx.lineWidth=1.5;ctx.shadowColor='#e8b84b';ctx.shadowBlur=4;ctx.stroke();ctx.shadowBlur=0;}
+  _ea+=.022;requestAnimationFrame(drawEpi);
+}
+
+// ── LORENZ ────────────────────────────────────────────────────────────────
+function drawLZ(){
+  var s=gf('los'),r=gf('lor'),b=gf('lob');
+  sv('losv',s.toFixed(1));sv('lorv',r.toFixed(1));sv('lobv',b.toFixed(2));
+  sv('lzlyap',r>24.74?'λ≈'+( .9*Math.log(r/24.74)).toFixed(4)+' (CHAOTIC)':'λ<0 (stable)');
+  var cv=document.getElementById('lz-cv'),W=cv.width,H=cv.height;
+  var ctx=cv.getContext('2d');ctx.fillStyle='rgba(0,0,0,.82)';ctx.fillRect(0,0,W,H);
+  var x=.1,y=0,z=0,dt=.009,pts=[];
+  for(var i=0;i<6000;i++){var dx=s*(y-x),dy=x*(r-z)-y,dz=x*y-b*z;x+=dx*dt;y+=dy*dt;z+=dz*dt;if(isFinite(x)&&isFinite(z))pts.push([x,z]);}
+  var xs=pts.map(function(p){return p[0];}),zs=pts.map(function(p){return p[1];});
+  var mnX=Math.min.apply(null,xs),mxX=Math.max.apply(null,xs),mnZ=Math.min.apply(null,zs),mxZ=Math.max.apply(null,zs);
+  var sx=(W*.88)/(mxX-mnX||1),sz=(H*.88)/(mxZ-mnZ||1);
+  ctx.beginPath();pts.forEach(function(p,i){var px=(p[0]-mnX)*sx+W*.06,py=H-(p[1]-mnZ)*sz-H*.06;i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+  var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(0,229,204,.88)');g.addColorStop(.5,'rgba(232,184,75,.88)');g.addColorStop(1,'rgba(255,68,119,.88)');
+  ctx.strokeStyle=g;ctx.lineWidth=.65;ctx.stroke();
+}
+
+// ── ULAM ──────────────────────────────────────────────────────────────────
+function drawUlam(){
+  var N=gi('uln');if(N%2===0)N++;sv('ulnv',N);
+  var cv=document.getElementById('ul-cv'),W=cv.width,H=cv.height;
+  var ctx=cv.getContext('2d');ctx.fillStyle='#020110';ctx.fillRect(0,0,W,H);
+  var cell=Math.floor(Math.min(W,H)/N),ox=Math.floor((W-cell*N)/2),oy=Math.floor((H-cell*N)/2);
+  var x=Math.floor(N/2),y=Math.floor(N/2),dx=1,dy=0,len=1,cnt=0,turn=0,num=1,primes=0;
+  while(num<=N*N){
+    if(isPrime(num)){ctx.fillStyle='#e8b84b';ctx.shadowColor='#e8b84b';ctx.shadowBlur=cell>4?3:0;primes++;}
+    else{ctx.fillStyle='rgba(18,6,36,.92)';ctx.shadowBlur=0;}
+    ctx.fillRect(ox+x*cell,oy+y*cell,cell-1,cell-1);
+    x+=dx;y+=dy;num++;cnt++;
+    if(cnt===len){cnt=0;var tmp=dx;dx=-dy;dy=tmp;turn++;if(turn%2===0)len++;}
+  }
+  ctx.shadowBlur=0;sv('ulcnt',primes+' primes ('+((primes/(N*N))*100).toFixed(1)+'%)');
+}
+
+// ── COLLATZ ───────────────────────────────────────────────────────────────
+function drawCollatz(){
+  var n0=gi('con');sv('conv',n0);
+  var seq=[n0],n=n0,pk=n0;
+  while(n!==1&&seq.length<20000){n=n%2===0?n/2:3*n+1;seq.push(n);if(n>pk)pk=n;}
+  sv('costeps',seq.length-1);sv('copeak',pk.toLocaleString());
+  var cv=document.getElementById('co-cv'),W=cv.width,H=cv.height;
+  var ctx=cv.getContext('2d');ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,0,W,H);
+  var lP=Math.log(pk||1);
+  var g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'#00e5cc');g.addColorStop(.5,'#e8b84b');g.addColorStop(1,'#ff4477');
+  ctx.beginPath();seq.forEach(function(v,i){var px=i/(seq.length-1)*W,py=H-(Math.log(v||1)/lP)*(H-8)-4;i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+  ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.shadowColor='#e8b84b';ctx.shadowBlur=3;ctx.stroke();ctx.shadowBlur=0;
+}
+
+// ── PRIME GAPS ────────────────────────────────────────────────────────────
+function drawPG(){
+  var max=gi('pgn');sv('pgnv',max);
+  var primes=[];for(var n=2;n<=max;n++)if(isPrime(n))primes.push(n);
+  var gaps=[],twins=0,maxG=0;
+  for(var i=1;i<primes.length;i++){var g=primes[i]-primes[i-1];gaps.push(g);if(g>maxG)maxG=g;if(g===2)twins++;}
+  sv('pgtwins',twins);sv('pgmax',maxG);
+  var cv=document.getElementById('pg-cv'),W=cv.width,H=cv.height;
+  var ctx=cv.getContext('2d');ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,0,W,H);
+  gaps.forEach(function(g,i){var px=i/gaps.length*W,bh=(g/maxG)*(H-8);ctx.fillStyle='hsla('+(g===2?50:g===4?200:g===6?280:0)+',80%,58%,.82)';ctx.fillRect(px,H-bh,W/gaps.length+1,bh);});
+}
+
+// ── MÖBIUS ────────────────────────────────────────────────────────────────
+var _moTw=1,_moA=0;
+function setMoTwist(){_moTw=gi('mot');sv('motv',_moTw);}
+function animMo(){
+  var cv=document.getElementById('mo-cv');if(!cv){requestAnimationFrame(animMo);return;}
+  var W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
+  var cx=W/2,cy=H/2,R=75,w=20,a=_moA,steps=120;
+  for(var pass=0;pass<2;pass++){
+    ctx.beginPath();
+    for(var i=0;i<=steps;i++){var u=i/steps*Math.PI*2,v=pass===0?-1:1,X=(R+v*w*Math.cos(_moTw*u/2))*Math.cos(u+a),Y=(R+v*w*Math.cos(_moTw*u/2))*Math.sin(u+a),Z=v*w*Math.sin(_moTw*u/2);var px=cx+X*.7-Z*.3,py=cy+Y*.45+Z*.42;i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+    ctx.strokeStyle=pass===0?'rgba(232,184,75,.82)':'rgba(0,229,204,.82)';ctx.lineWidth=2;ctx.stroke();
+  }
+  _moA+=.007;requestAnimationFrame(animMo);
+}
+
+// ── TORUS ─────────────────────────────────────────────────────────────────
+var _toA=0;
+function setTorus(){sv('toRv',parseFloat(gv('toR')).toFixed(2));sv('torv',parseFloat(gv('tor')).toFixed(2));sv('tovol',fmt(2*Math.PI*Math.PI*gf('toR')*gf('tor')*gf('tor')));}
+function animTo(){
+  var cv=document.getElementById('to-cv');if(!cv){requestAnimationFrame(animTo);return;}
+  var R=gf('toR'),r=gf('tor'),W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
+  var sc=Math.min(W,H)*.42,cx=W/2,cy=H/2,a=_toA,steps=40;
+  for(var i=0;i<steps;i++){
+    var th=i/steps*Math.PI*2;ctx.beginPath();
+    for(var j=0;j<=steps;j++){var ph=j/steps*Math.PI*2,x3=(R+r*Math.cos(ph))*Math.cos(th),y3=(R+r*Math.cos(ph))*Math.sin(th),z3=r*Math.sin(ph),ca=Math.cos(a),sa=Math.sin(a),x2=x3*ca+z3*sa,y2=y3,z2=-x3*sa+z3*ca;var px=cx+x2*sc,py=cy+y2*sc*.55+z2*sc*.38;j===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+    ctx.strokeStyle='hsla(270,55%,'+(35+15*Math.cos(th))+'%,.22)';ctx.lineWidth=.8;ctx.stroke();
+  }
+  setTorus();_toA+=.005;requestAnimationFrame(animTo);
+}
+
+// ── HYPERBOLIC ────────────────────────────────────────────────────────────
+function drawHyp(){
+  var N=gi('hyn'),phi0=gf('hyp')*Math.PI/180;sv('hynv',N);sv('hypv',gv('hyp')+'°');
+  var cv=document.getElementById('hy-cv'),W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,0,W,H);
+  var cx=W/2,cy=H/2,R=86;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.28);ctx.strokeStyle='rgba(232,184,75,.25)';ctx.lineWidth=1;ctx.stroke();
+  for(var k=0;k<N;k++){
+    var a=k/N*Math.PI*2+phi0,p1x=.55*Math.cos(a),p1y=.55*Math.sin(a),p2x=.55*Math.cos(a+Math.PI*.65),p2y=.55*Math.sin(a+Math.PI*.65);
+    var mx=(p1x+p2x)/2,my=(p1y+p2y)/2,len2=Math.sqrt((p1x-mx)*(p1x-mx)+(p1y-my)*(p1y-my)),cr2=Math.sqrt(1-len2*len2+.01)*.8;
+    ctx.beginPath();ctx.arc(cx+mx*R,cy+my*R,cr2*R,0,6.28);
+    ctx.strokeStyle='hsla('+(k/N*360+160)+',80%,62%,.72)';ctx.lineWidth=1;ctx.stroke();
+  }
+}
+
+// ── VAN DER POL ───────────────────────────────────────────────────────────
+function drawVdP(){
+  var mu=gf('vdm'),nT=gi('vdn');sv('vdmv',mu.toFixed(2));sv('vdnv',nT);
+  var cv=document.getElementById('vd-cv'),W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,0,W,H);
+  var cx=W/2,cy=H/2,sc=H*.22;
+  ctx.strokeStyle='rgba(232,184,75,.1)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+  for(var k=0;k<nT;k++){
+    var x=(k/(nT-1||1))*6-3+.01,y=-3+(k/(nT-1||1))*6;
+    ctx.beginPath();
+    for(var i=0;i<600;i++){var dx2=y,dy2=mu*(1-x*x)*y-x;x+=dx2*.05;y+=dy2*.05;var px=cx+x*sc,py=cy-y*sc*.6;i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+    ctx.strokeStyle='hsla('+(k/nT*280+40)+',80%,62%,.68)';ctx.lineWidth=1;ctx.stroke();
+  }
+}
+
+// ── π ─────────────────────────────────────────────────────────────────────
+function calcPi(){
+  var N=gi('pin');sv('pinv',N);
+  var l=0;for(var n=0;n<N;n++)l+=Math.pow(-1,n)/(2*n+1);sv('pilei',(4*l).toFixed(12));
+  var ni=3;for(var n=1;n<N;n++)ni+=Math.pow(-1,n+1)*4/((2*n)*(2*n+1)*(2*n+2));sv('pinil',ni.toFixed(12));
+  var w=1;for(var n=1;n<=N;n++)w*=(4*n*n)/(4*n*n-1);sv('piwal',(2*w).toFixed(12));
+  var b=0;for(var k=0;k<Math.min(N,40);k++)b+=Math.pow(1/16,k)*(4/(8*k+1)-2/(8*k+4)-1/(8*k+5)-1/(8*k+6));sv('pibbp',b.toFixed(15));
+}
+
+// ── e ─────────────────────────────────────────────────────────────────────
+function calcE(){
+  var N=gi('en');sv('env',N);
+  var t=0,f=1;for(var n=0;n<=N;n++){if(n>0)f*=n;t+=1/f;}sv('etay',t.toFixed(14));
+  sv('elim',Math.pow(1+1/N,N).toFixed(14));
+  var cf=0;for(var k=N;k>=1;k--)cf=k/(k+1+cf);sv('ecf',(2+cf).toFixed(14));
+  var cv=document.getElementById('e-cv'),W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,H);
+  var vs=[],s=0,fc=1;
+  for(var n=0;n<=Math.min(N,30);n++){if(n>0)fc*=n;s+=1/fc;vs.push(Math.abs(s-Math.E));}
+  ctx.beginPath();vs.forEach(function(v,i){var x=i/vs.length*W;var py=v>1e-16?H-4-(Math.log(v+1e-16)+37)/37*(H-8):4;i===0?ctx.moveTo(x,Math.max(2,py)):ctx.lineTo(x,Math.max(2,py));});
+  ctx.strokeStyle='#e8b84b';ctx.lineWidth=1.5;ctx.stroke();
+}
+
+// ── φ ─────────────────────────────────────────────────────────────────────
+function calcPhi(){
+  var N=gi('phn');sv('phnv',N);
+  var a=1,b=1;for(var i=2;i<N;i++){var t=a+b;a=b;b=t;}
+  var phi=(1+Math.sqrt(5))/2;sv('phrat',(b/a).toFixed(14));
+  var bn=Math.round((Math.pow(phi,N)-Math.pow((1-Math.sqrt(5))/2,N))/Math.sqrt(5));sv('phbin','F('+N+')='+bn);
+  var cv=document.getElementById('ph-cv'),W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.58)';ctx.fillRect(0,0,W,H);
+  var cx=W/2,cy=H/2;ctx.beginPath();
+  for(var th=0;th<Math.PI*10;th+=.04){var r=3*Math.pow(phi,th/(Math.PI*2));var x=cx+r*Math.cos(th)*.86,y=cy+r*Math.sin(th)*.6;th<.04?ctx.moveTo(x,y):ctx.lineTo(x,y);if(r>Math.min(W,H)/2)break;}
+  ctx.strokeStyle='#e8b84b';ctx.lineWidth=1.5;ctx.shadowColor='#e8b84b';ctx.shadowBlur=4;ctx.stroke();ctx.shadowBlur=0;
+}
+
+// ── GAMMA ─────────────────────────────────────────────────────────────────
+function calcGam(){
+  var z=gf('gmz');sv('gmzv',z.toFixed(2));
+  var g=7,C=[.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  function Gamma(z){if(z<.5)return Math.PI/(Math.sin(Math.PI*z)*Gamma(1-z));z-=1;var x=C[0];for(var i=1;i<g+2;i++)x+=C[i]/(z+i);var t=z+g+.5;return Math.sqrt(6.28318)*Math.pow(t,z+.5)*Math.exp(-t)*x;}
+  var gv2;try{gv2=Gamma(z);}catch(e){gv2=Infinity;}
+  sv('gmval',isFinite(gv2)?fmt(gv2,10):'∞ (pole)');
+  var st=Math.sqrt(6.28318/z)*Math.pow(z/Math.E,z);sv('gmst',isFinite(st)?fmt(st,10):'—');
+  var rf=Math.PI/Math.sin(Math.PI*z);sv('gmref','=π/sin(π·'+z.toFixed(2)+')='+(isFinite(rf)?fmt(rf,6):'∞'));
+}
+
+// ── CLT ───────────────────────────────────────────────────────────────────
+function drawCLT(){
+  var n=gi('cln'),d=gi('cld');
+  var ds=['Exponential','Bernoulli','Uniform','Laplace'];sv('clnv',n);sv('cldv',ds[d]);
+  function samp(){var s=0;for(var i=0;i<n;i++){var v;if(d===0)v=-Math.log(Math.random());else if(d===1)v=Math.random()<.5?0:1;else if(d===2)v=Math.random();else v=(Math.random()<.5?1:-1)*Math.log(1/Math.random());s+=v;}return s/n;}
+  var ss=[];for(var i=0;i<2000;i++)ss.push(samp());
+  var mn=Math.min.apply(null,ss),mx=Math.max.apply(null,ss);
+  var bins=40,hist=new Array(bins).fill(0);
+  ss.forEach(function(s){var b=Math.min(bins-1,Math.floor((s-mn)/(mx-mn+1e-9)*bins));hist[b]++;});
+  var maxH=Math.max.apply(null,hist)||1;
+  var mu=ss.reduce(function(a,b){return a+b;})/ss.length;
+  var sig=Math.sqrt(ss.reduce(function(s,v){return s+(v-mu)*(v-mu);},0)/ss.length);
+  sv('clsig','σ = '+sig.toFixed(5));
+  var cv=document.getElementById('cl-cv'),W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,W,H);
+  var bw=W/bins;
+  hist.forEach(function(h,i){var bh=(h/maxH)*(H-14);ctx.fillStyle='hsla('+(i/bins*200+40)+',80%,58%,.78)';ctx.fillRect(i*bw,H-bh-3,bw-1,bh);});
+  ctx.beginPath();for(var px=0;px<W;px++){var x=mn+(px/W)*(mx-mn);var y=Math.exp(-(x-mu)*(x-mu)/(2*sig*sig))/(sig*Math.sqrt(6.28318));var py=H-3-y*(H-14)*sig*W/(mx-mn)*.88;px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+  ctx.strokeStyle='#ff4477';ctx.lineWidth=2;ctx.shadowColor='#ff4477';ctx.shadowBlur=5;ctx.stroke();ctx.shadowBlur=0;
+}
+
+// ── SHANNON ───────────────────────────────────────────────────────────────
+function calcSH(){
+  var k=gi('shk'),skew=gf('shs');sv('shkv',k);sv('shsv',skew.toFixed(1));
+  var ps=[],sum=0;for(var i=0;i<k;i++){var p=Math.exp(-skew*i/k);ps.push(p);sum+=p;}
+  ps=ps.map(function(p){return p/sum;});
+  var H=-ps.reduce(function(s,p){return s+(p>0?p*Math.log2(p):0);},0),Hmax=Math.log2(k);
+  sv('shh',H.toFixed(6)+' bits');sv('shmax',Hmax.toFixed(6)+' bits');sv('sheff',((H/Hmax)*100).toFixed(2)+'%');
+  var cv=document.getElementById('sh-cv'),W=cv.width,H2=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,0,W,H2);
+  var bw=W/k,mp=Math.max.apply(null,ps);
+  ps.forEach(function(p,i){var bh=(p/mp)*(H2-5);ctx.fillStyle='hsla('+(i/k*280+40)+',80%,58%,.9)';ctx.fillRect(i*bw+1,H2-bh-2,bw-2,bh);});
+}
+
+// ── RANDOM WALK ───────────────────────────────────────────────────────────
+function drawRW(){
+  var N=gi('rwn'),nW=gi('rww');sv('rwnv',N);sv('rwwv',nW);
+  var cv=document.getElementById('rw-cv'),W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,0,W,H);
+  var rms=0;
+  for(var w=0;w<nW;w++){
+    var x=0,y=H/2;ctx.beginPath();ctx.moveTo(0,y);
+    for(var i=1;i<=N;i++){x=i/N*W;y+=(Math.random()-.5)*8;y=Math.max(6,Math.min(H-6,y));ctx.lineTo(x,y);}
+    rms+=Math.abs(y-H/2);ctx.strokeStyle='hsla('+(w/nW*360)+',80%,62%,.72)';ctx.lineWidth=1;ctx.stroke();
+  }
+  sv('rwd','mean |Δ| = '+fmt(rms/nW)+' px · theory √N = '+fmt(Math.sqrt(N)*2));
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.addEventListener('load',function(){
+  doMB(); doJL(); calcZeta(); drawFS();
+  resetEpi(); drawEpi();
+  drawLZ(); drawUlam(); drawCollatz(); drawPG();
+  setMoTwist(); animMo();
+  setTorus(); animTo();
+  drawHyp(); drawVdP();
+  calcPi(); calcE(); calcPhi(); calcGam();
+  drawCLT(); calcSH(); drawRW();
+});
+</script>
+</body>
+</html>
